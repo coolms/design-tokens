@@ -4,6 +4,10 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+The actions give way before the title: the components contract goes to 0.25.0. The icon contract stays 0.10.0.
+
+- Components contract 0.25.0: `section-header`, `width`: the actions give way before the title, never the title before them. After the description and the chips said elsewhere, the secondary actions drop their labels, the primary drops its label, the secondary actions move into More and the primary last; only then is the title cut, down to 64px, and last the chips that are the only place their fact appears. `pane-toolbar`: a path the row holds gives way last, as the title does; view controls (the layout, the sort) are their icons alone at every width, modes and not actions, each with its name as its tooltip and accessible name.
+
 ## 0.34.0 (2026-11-28)
 
 The header's last step, links in a message, last opened, and header actions that give way in one rule for every row: the components contract goes to 0.24.0. The icon contract stays 0.10.0.
