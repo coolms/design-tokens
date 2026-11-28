@@ -4,6 +4,11 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+One order for a header's actions, and a fixture every kit runs: the components contract goes to 0.26.0. The icon contract stays 0.10.0.
+
+- Components contract 0.26.0: `section-header`: the order is the same in every host and every kit: the secondary actions, a single menu-only one drawn as a button among them (last), then the primary, the last action on the right, then More. `pane-toolbar`: a single menu-only action stands before a primary that ends the row.
+- `contract/fixtures/header-give-way.json` is new: Mail's and Chat's heads as served and a case of declared priorities, each with the row it must draw at each width (which actions, which with labels, whether the title is cut, More's order). Every kit's section header runs it, so the same server data gives the same row in every kit.
+
 ## 0.35.0 (2026-11-28)
 
 The actions give way before the title: the components contract goes to 0.25.0. The icon contract stays 0.10.0.
