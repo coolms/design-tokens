@@ -4,6 +4,10 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+An action's touch size follows the pointer, not the width: the components contract goes to 0.27.0. The icon contract stays 0.10.0.
+
+- Components contract 0.27.0: `pane-toolbar` and `section-header`: an action is at least touch-target-min where the primary pointer is coarse (pointer: coarse), at any width; a fine pointer keeps the desktop size at every width, a desktop browser in a narrow window included, so a row gives way the same at 768px as at 1440px with a mouse.
+
 ## 0.36.0 (2026-11-28)
 
 One order for a header's actions, and a fixture every kit runs: the components contract goes to 0.26.0. The icon contract stays 0.10.0.
