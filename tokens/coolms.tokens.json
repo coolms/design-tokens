@@ -1280,11 +1280,6 @@
             "$value": "48ch",
             "$description": "The widest a state's description runs before it wraps."
         },
-        "state-page-min-height": {
-            "$type": "dimension",
-            "$value": "50vh",
-            "$description": "The least a page state takes, so it sits in the middle of the free area even in a short pane."
-        },
         "state-page-padding-block": {
             "$type": "dimension",
             "$value": "{cms.space-8}",

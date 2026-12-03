@@ -188,7 +188,6 @@
     --cms-state-gap: var(--cms-space-3);
     --cms-state-text-gap: var(--cms-space-1);
     --cms-state-measure: 48ch;
-    --cms-state-page-min-height: 50vh;
     --cms-state-page-padding-block: var(--cms-space-8);
     --cms-state-page-padding-inline: var(--cms-space-4);
     --cms-state-title-size: var(--cms-font-size-body);
