@@ -161,6 +161,27 @@ export function generate(file) {
         accent.light[name] = token.$value;
         accent.dark[name] = 'dark' in ext ? ext.dark : token.$value;
     }
+    // The state component's sizes, for the app: each state-* token followed to its value; a size in px as a number, a
+    // weight as React Native's string, a duration in ms as a number (its key ends in Ms). A colour comes through light and
+    // dark, and a size React Native has no unit for (the measure in ch) is left out.
+    const resolve = (key, seen = new Set()) => {
+        const token = tokens[key];
+        const ref = referenceOf(token.$value);
+        if (ref === null) return token;
+        if (seen.has(ref)) throw new Error(`cms.${key} names itself through ${ref}`);
+        seen.add(ref);
+        return resolve(ref, seen);
+    };
+    const state = {};
+    for (const key of Object.keys(tokens)) {
+        if (!key.startsWith('state-')) continue;
+        const token = resolve(key);
+        const name = camel(key.slice('state-'.length));
+        const v = String(token.$value);
+        if (token.$type === 'dimension' && /^\d+(\.\d+)?px$/.test(v)) state[name] = Number(v.replace('px', ''));
+        else if (token.$type === 'fontWeight') state[name] = v;
+        else if (token.$type === 'duration' && /^\d+ms$/.test(v)) state[name + 'Ms'] = Number(v.replace('ms', ''));
+    }
     const object = (o) => '{\n' + Object.entries(o).map(([k, v]) => `    ${k}: ${JSON.stringify(v)},`).join('\n') + '\n}';
     const nested = (o) => '{\n' + Object.entries(o).map(([k, v]) => `    ${k}: ${object(v).replace(/\n/g, '\n    ')},`).join('\n') + '\n}';
     const ts = `// ${HEADER}\n`
@@ -173,6 +194,8 @@ export function generate(file) {
         + `export const controlHeightCoarse = ${object(controlHeightCoarse)} as const;\n\n`
         + '// The brand accent, the app\'s default: base, hover, light (a tint), text (on the page), fg (on the accent).\n'
         + `export const accent = ${nested(accent)} as const;\n\n`
+        + '// The state component\'s sizes (state-*), in px; its colours are light and dark\'s textMuted and text.\n'
+        + `export const state = ${object(state)} as const;\n\n`
         + 'export type ColourToken = keyof typeof light;\n';
     return { [SCSS]: scss, [CSS]: sheet, [TS]: ts };
 }

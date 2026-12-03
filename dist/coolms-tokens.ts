@@ -221,4 +221,19 @@ export const accent = {
     },
 } as const;
 
+// The state component's sizes (state-*), in px; its colours are light and dark's textMuted and text.
+export const state = {
+    delayMs: 300,
+    iconSizePage: 32,
+    iconSizeBlock: 24,
+    gap: 12,
+    textGap: 4,
+    pagePaddingBlock: 32,
+    pagePaddingInline: 16,
+    titleSize: 14,
+    titleWeight: "600",
+    descriptionSize: 14,
+    blockSize: 14,
+} as const;
+
 export type ColourToken = keyof typeof light;
