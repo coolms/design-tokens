@@ -75,6 +75,7 @@
     --cms-info-subtle: #dbeafe;
     --cms-info-subtle-border: #bfdbfe;
     --cms-code-bg: #1e1e1e;
+    --cms-code-inline-bg: #f0f2f5;
     --cms-code-text: #d4d4d4;
     --cms-paper: #ffffff;
     --cms-paper-text: #111827;
@@ -240,6 +241,7 @@
     --cms-warning-subtle-border: #5c4318;
     --cms-info-subtle: #16263f;
     --cms-info-subtle-border: #24405f;
+    --cms-code-inline-bg: #212d3f;
     --cms-desk: #0b111a;
     --cms-meta: #a78bfa;
     --cms-meta-subtle: #251d3a;

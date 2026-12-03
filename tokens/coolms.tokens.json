@@ -588,6 +588,16 @@
                 }
             }
         },
+        "code-inline-bg": {
+            "$type": "color",
+            "$value": "#f0f2f5",
+            "$description": "Inline code's light tint behind monospace text in the body colour: no colour of its own. The same values as border-light today, named for what it is.",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#212d3f"
+                }
+            }
+        },
         "code-text": {
             "$type": "color",
             "$value": "#d4d4d4",
