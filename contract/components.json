@@ -274,7 +274,7 @@
         "description": "string, optional: why, or what to do",
         "icon": "string, optional, the empty kind only: an icon name from contract/icons.json, drawn above the title in the state's text colour, decorative",
         "action": "optional: a label and a handler -- Retry for an error, or what an empty state suggests; for elevation-required the kit's own Elevate, the same flow the error banner offers. denied never offers an action: a refusal is the server's last word, and a retry or a request would only be refused again",
-        "placement": "page (centred in the content area) | block (centred in its card) | inline (small, beside text)"
+        "placement": "page (a pane or a page: the icon, the title, one line and at most one action, centred both ways in the free area; state-icon-size-page, state-gap, state-text-gap, state-measure, state-page-padding-*, state-title-*, state-description-*) | block (a section inside a card: one muted line, no icon, aligned with the card's text; state-block-size, state-block-color; the title is the line, a description is not drawn) | inline (small, beside text)"
       },
       "behaviour": [
         "loading shows nothing at all -- neither spinner nor title -- until state-delay (300ms), then both together, so a read that answers sooner shows nothing; the spinner is drawn, never a glyph. A kit may have its title announced to assistive technology from the start, visually hidden until the delay",
