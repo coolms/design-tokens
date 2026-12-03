@@ -4,7 +4,12 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+## 0.38.0 (2026-12-03)
+
+The app's token module carries the state component's sizes. The components contract stays 0.28.0; the icon contract stays 0.10.0.
+
 - **The app's module carries the state sizes**: `dist/coolms-tokens.ts` exports `state`, every `state-*` token followed to its value, a size in px as a number (`iconSizePage`, `iconSizeBlock`, `gap`, `textGap`, `pagePaddingBlock`, `pagePaddingInline`, `titleSize`, `descriptionSize`, `blockSize`), the weight as React Native's string (`titleWeight`) and the loading delay in ms (`delayMs`), so the app's empty state stands on the same tokens as the kits. Its colours are `light` and `dark`'s `textMuted` and `text`; the measure in ch has no React Native form and is left out.
+
 ## 0.37.0 (2026-12-03)
 
 The state component's two sizes are tokens, and an action's touch size follows the pointer: the components contract goes to 0.28.0. The icon contract stays 0.10.0.
