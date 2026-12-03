@@ -248,6 +248,11 @@
             "$type": "color",
             "$value": "{cms.sidebar-bg}"
         },
+        "canvas-text-muted": {
+            "$type": "color",
+            "$value": "{cms.sidebar-text-muted}",
+            "$description": "A quiet mark on the canvas, such as an empty preview's icon. The canvas is the chrome's navy in both schemes, so the value is the chrome's muted ink, named for where it sits."
+        },
         "overlay-scrim": {
             "$type": "color",
             "$value": "rgba(0, 0, 0, .55)",

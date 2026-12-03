@@ -5,6 +5,8 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 ## Unreleased
 
 - **`code-inline-bg`**: inline code's light tint behind monospace text in the body colour, no colour of its own (as decided on 2026-12-03 by the product owner). The same values as `border-light` today (#f0f2f5, dark #212d3f), named for what it is.
+- **`canvas-text-muted`**: a quiet mark on the canvas, such as an empty preview's icon (as decided on 2026-12-03 by the product owner). The canvas is the chrome's navy in both schemes, so the value is `sidebar-text-muted`'s (#6b7f96), named for where it sits.
+
 ## 0.38.0 (2026-12-03)
 
 The app's token module carries the state component's sizes. The components contract stays 0.28.0; the icon contract stays 0.10.0.
