@@ -5,6 +5,11 @@ on:
     branches: [develop, main]
   pull_request:
 
+# A newer push to the same branch or pull request cancels the run it supersedes; the weekly run has a group of its own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -12,13 +17,15 @@ jobs:
   tokens:
     name: Tokens (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    # About twice its usual time, never under 5 minutes; a hung job ends here, not at six hours.
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
         node: ['22', '24', '26']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node }}
       # engines.node names exactly the Node lines this matrix runs (no open
@@ -56,9 +63,11 @@ jobs:
   no-dependencies:
     name: No runtime dependencies
     runs-on: ubuntu-latest
+    # About twice its usual time, never under 5 minutes; a hung job ends here, not at six hours.
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
       - name: package.json declares no dependencies
@@ -83,9 +92,11 @@ jobs:
   contract:
     name: The UI contract and its checker
     runs-on: ubuntu-latest
+    # About twice its usual time, never under 5 minutes; a hung job ends here, not at six hours.
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
       # The checker must answer FOUND (exit 1) on a kit that lacks things, and UNEVALUABLE (exit 2) when it has no

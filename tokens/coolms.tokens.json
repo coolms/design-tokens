@@ -1249,6 +1249,81 @@
             "$type": "duration",
             "$value": "300ms",
             "$description": "How long a loading state waits before it shows: a read answered sooner shows nothing."
+        },
+        "state-icon-size-page": {
+            "$type": "dimension",
+            "$value": "32px",
+            "$description": "The icon of a state at page placement (a pane or a page): above the title, decorative."
+        },
+        "state-icon-size-block": {
+            "$type": "dimension",
+            "$value": "24px",
+            "$description": "The icon of a state centred in a box of its own. A state inside a card (block) draws no icon; kept for a kit's box placement."
+        },
+        "state-icon-color": {
+            "$type": "color",
+            "$value": "{cms.text-muted}",
+            "$description": "A state's icon: muted, never a role colour."
+        },
+        "state-gap": {
+            "$type": "dimension",
+            "$value": "{cms.space-3}",
+            "$description": "Between a page state's icon, its text and its action."
+        },
+        "state-text-gap": {
+            "$type": "dimension",
+            "$value": "{cms.space-1}",
+            "$description": "Between a state's title and its description."
+        },
+        "state-measure": {
+            "$type": "dimension",
+            "$value": "48ch",
+            "$description": "The widest a state's description runs before it wraps."
+        },
+        "state-page-padding-block": {
+            "$type": "dimension",
+            "$value": "{cms.space-8}",
+            "$description": "A page state's space above and below."
+        },
+        "state-page-padding-inline": {
+            "$type": "dimension",
+            "$value": "{cms.space-4}",
+            "$description": "A page state's space left and right."
+        },
+        "state-title-size": {
+            "$type": "dimension",
+            "$value": "{cms.font-size-body}",
+            "$description": "A page state's title: the body size."
+        },
+        "state-title-weight": {
+            "$type": "fontWeight",
+            "$value": "{cms.font-weight-semibold}",
+            "$description": "A page state's title: semibold."
+        },
+        "state-title-color": {
+            "$type": "color",
+            "$value": "{cms.text}",
+            "$description": "A page state's title: the body text colour."
+        },
+        "state-description-size": {
+            "$type": "dimension",
+            "$value": "{cms.font-size-body}",
+            "$description": "A page state's one line of explanation."
+        },
+        "state-description-color": {
+            "$type": "color",
+            "$value": "{cms.text-muted}",
+            "$description": "A page state's one line of explanation: muted."
+        },
+        "state-block-size": {
+            "$type": "dimension",
+            "$value": "{cms.font-size-body}",
+            "$description": "A state inside a card (block): one line at the card's text size, aligned with the card's text."
+        },
+        "state-block-color": {
+            "$type": "color",
+            "$value": "{cms.text-muted}",
+            "$description": "A state inside a card (block): muted."
         }
     }
 }

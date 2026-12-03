@@ -4,6 +4,13 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+## 0.37.0 (2026-12-03)
+
+The state component's two sizes are tokens, and an action's touch size follows the pointer: the components contract goes to 0.28.0. The icon contract stays 0.10.0.
+
+- Components contract 0.28.0: `state` (as decided on 2026-12-03 by the product owner): one component, two sizes by placement. `page` (a pane or a page) draws the icon (`state-icon-size-page`, `state-icon-color`), the title (`state-title-size`, `-weight`, `-color`), one line (`state-description-size`, `-color`, at most `state-measure`) and at most one action, `state-gap` and `state-text-gap` apart, centred both ways in the free area it fills, with `state-page-padding-block` and `-inline`. `block` (a section inside a card) is one muted line, no icon, aligned with the card's text (`state-block-size`, `state-block-color`). `state-icon-size-block` is kept for a kit's box placement.
+- Components contract 0.27.0: `pane-toolbar` and `section-header`: an action is at least touch-target-min where the primary pointer is coarse (pointer: coarse), at any width; a fine pointer keeps the desktop size at every width, a desktop browser in a narrow window included, so a row gives way the same at 768px as at 1440px with a mouse.
+
 ## 0.36.0 (2026-11-28)
 
 One order for a header's actions, and a fixture every kit runs: the components contract goes to 0.26.0. The icon contract stays 0.10.0.
