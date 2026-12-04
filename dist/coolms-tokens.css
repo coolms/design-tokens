@@ -33,6 +33,7 @@
     --cms-border-color: var(--cms-border);
     --cms-border-strong: var(--cms-btn-border);
     --cms-active-bg: var(--cms-info-subtle);
+    --cms-selection-bg: #fbdba7;
     --cms-font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
     --cms-border: #e5e7eb;
     --cms-border-light: #f0f2f5;
@@ -212,6 +213,7 @@
     --cms-bg: #0f1722;
     --cms-surface: #1a2332;
     --cms-surface-muted: #243044;
+    --cms-selection-bg: #4a3c18;
     --cms-border: #2d3f57;
     --cms-border-light: #212d3f;
     --cms-border-control: #6b7f96;
