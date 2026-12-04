@@ -4,6 +4,8 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+- Components contract 0.29.0: disabling conditions (a convention). A declared action may carry `disabledBy`, an ordered list of `{ when, reason, reasonText }`; the first entry whose `when` holds disables the action with its sentence, else the `disabledWhen` / `disabledReason` / `disabledReasonText` triple, then the static `disabled`. The triple stays on every node for hosts that do not read `disabledBy` yet. First use: a mailbox shared read only (as decided on 2026-12-04 by the product owner).
+
 ## 0.38.0 (2026-12-03)
 
 The app's token module carries the state component's sizes. The components contract stays 0.28.0; the icon contract stays 0.10.0.
