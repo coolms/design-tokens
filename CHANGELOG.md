@@ -5,6 +5,7 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 ## Unreleased
 
 - **`code-inline-bg`**: inline code's light tint behind monospace text in the body colour, no colour of its own (as decided on 2026-12-03 by the product owner). The same values as `border-light` today (#f0f2f5, dark #212d3f), named for what it is.
+- **The message frame's rules, one source for every host** (as decided on 2026-12-04 by the product owner): `src/mail-frame.css` generates `dist/mail-frame.css` (`@coolms/design-tokens/mail-frame.css`, for a web host) and `dist/mail-frame.js` (`MAIL_FRAME_CSS`, the same text as a string, for the app's WebView). The rules a received message is drawn with, each a default its own styles override: 15px text, an image or a rule no wider than the frame, a wide table in a box that scrolls and says so (a thin scrollbar and a shade at the clipped edge), a Word message's paragraphs without margins, a link underlined in `--cms-mail-link`. `--check` keeps both current.
 - **`canvas-text-muted`**: a quiet mark on the canvas, such as an empty preview's icon (as decided on 2026-12-03 by the product owner). The canvas is the chrome's navy in both schemes, so the value is `sidebar-text-muted`'s (#6b7f96), named for where it sits.
 
 ## 0.38.0 (2026-12-03)

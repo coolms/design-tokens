@@ -1,0 +1,11 @@
+/* The rules every host draws a received message with, inside its own frame page (decided 2026-12-04): one source,
+   read as CSS by a web host and as a string by the app. A host keeps its own page rules beside these (its margins,
+   overflow, font family and paper colour). The paper is a fixed white sheet in every scheme, so the system colours
+   below (Canvas, CanvasText, LinkText) are white, black and the link blue there; a host sets --cms-mail-link to its
+   own link colour. Every rule is a default: a message's own styles, in its stylesheet or inline, always win. */
+html,body{font-size:15px;line-height:1.5;overflow-wrap:break-word;}
+img{max-width:100%;height:auto;}
+hr{max-width:100%;box-sizing:border-box;}
+:where(a[href]){color:var(--cms-mail-link, LinkText);text-decoration:underline;}
+.cms-mail-wide{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:linear-gradient(to right,Canvas 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(to left,Canvas 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,color-mix(in srgb,CanvasText 22%,transparent),transparent) left center/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,CanvasText 22%,transparent),transparent) right center/14px 100% no-repeat scroll;}
+:where(.cms-mail-word p){margin:0;}
