@@ -1,6 +1,6 @@
 {
   "name": "@coolms/design-tokens",
-  "version": "0.38.0",
+  "version": "0.39.0",
   "description": "The CoolMS design tokens: one source, generated into CSS custom properties and a React Native module",
   "license": "MIT",
   "private": true,
@@ -18,6 +18,8 @@
     "./fonts/inter.css": "./fonts/inter.css",
     "./fonts/*": "./fonts/*",
     "./tokens.ts": "./dist/coolms-tokens.ts",
+    "./mail-frame.css": "./dist/mail-frame.css",
+    "./mail-frame.js": "./dist/mail-frame.js",
     "./contract/components.json": "./contract/components.json",
     "./contract/server-states.json": "./contract/server-states.json",
     "./contract/icons.json": "./contract/icons.json",

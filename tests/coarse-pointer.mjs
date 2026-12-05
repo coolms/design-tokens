@@ -3,7 +3,7 @@
 // `@media (pointer: coarse)`, and the stylesheet check keeps that block and no other at-rule. Runs the generator on a
 // copy of the token file, in a temporary directory, once as it is and once with a coarse value on a colour.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,8 @@ const generate = (file) => {
     mkdirSync(join(dir, 'tools'));
     mkdirSync(join(dir, 'tokens'));
     mkdirSync(join(dir, 'dist'));
+    // The generator's other sources, as they are: the generator reads them too (the mail frame's rules).
+    cpSync(join(root, 'src'), join(dir, 'src'), { recursive: true });
     copyFileSync(join(root, 'tools', 'design-tokens.mjs'), join(dir, 'tools', 'design-tokens.mjs'));
     writeFileSync(join(dir, 'tokens', 'coolms.tokens.json'), JSON.stringify(file));
     const run = spawnSync(process.execPath, [join(dir, 'tools', 'design-tokens.mjs')], { encoding: 'utf8' });

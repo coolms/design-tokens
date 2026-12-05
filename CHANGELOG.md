@@ -2,7 +2,14 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.39.0 (2026-12-05)
+
+Inline code, selected text and a quiet mark on the canvas have their tokens, and the message frame's rules come from one source for every host. The components contract stays 0.28.0; the icon contract stays 0.10.0.
+
+- **`code-inline-bg`**: inline code's light tint behind monospace text in the body colour, no colour of its own (as decided on 2026-12-03 by the product owner). The same values as `border-light` today (#f0f2f5, dark #212d3f), named for what it is.
+- **The message frame's rules, one source for every host** (as decided on 2026-12-04 by the product owner): `src/mail-frame.css` generates `dist/mail-frame.css` (`@coolms/design-tokens/mail-frame.css`, for a web host) and `dist/mail-frame.js` (`MAIL_FRAME_CSS`, the same text as a string, for the app's WebView). The rules a received message is drawn with, each a default its own styles override: 15px text, an image or a rule no wider than the frame, a wide table in a box that scrolls and says so (a thin scrollbar and a shade at the clipped edge), a Word message's paragraphs without margins, a link underlined in `--cms-mail-link`. `--check` keeps both current.
+- **`selection-bg`**: selected text, behind the text itself (a terminal's or a code editor's selection, `::selection`), in the brand amber tuned per scheme for legibility (as decided on 2026-12-04 by the product owner): #fbdba7, dark #4a3c18. On it, the body text reads 13.34:1 (dark 9.15), the secondary text 5.24 (dark 5.24) and a link 5.41 (dark 6.54); it stands 1.33:1 from the surface (dark 1.47) and 1.22 or more from a selected row. Muted text, while selected in dark, reads 3.72:1.
+- **`canvas-text-muted`**: a quiet mark on the canvas, such as an empty preview's icon (as decided on 2026-12-03 by the product owner). The canvas is the chrome's navy in both schemes, so the value is `sidebar-text-muted`'s (#6b7f96), named for where it sits.
 
 ## 0.38.0 (2026-12-03)
 

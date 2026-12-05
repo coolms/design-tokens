@@ -212,6 +212,16 @@
             "$type": "color",
             "$value": "{cms.info-subtle}"
         },
+        "selection-bg": {
+            "$type": "color",
+            "$value": "#fbdba7",
+            "$description": "Selected text behind the text itself (a terminal's or a code editor's selection, ::selection): the brand amber, tuned per scheme so every text stays legible on it. Light (the amber at 40% on the surface): text 13.34:1, text-secondary 5.24, text-muted 5.68, accent-text 5.41; 1.33:1 from the surface and 1.24 from accent-light, a selected row. Dark: text 9.15:1, text-secondary 5.24, accent-text 6.54, text-muted 3.72 (below 4.5 while selected); 1.47:1 from the surface and 1.22 from accent-light, with more amber than it.",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#4a3c18"
+                }
+            }
+        },
         "font-mono": {
             "$type": "fontFamily",
             "$value": "ui-monospace, 'SFMono-Regular', Menlo, monospace"
@@ -247,6 +257,11 @@
         "canvas-bg": {
             "$type": "color",
             "$value": "{cms.sidebar-bg}"
+        },
+        "canvas-text-muted": {
+            "$type": "color",
+            "$value": "{cms.sidebar-text-muted}",
+            "$description": "A quiet mark on the canvas, such as an empty preview's icon. The canvas is the chrome's navy in both schemes, so the value is the chrome's muted ink, named for where it sits."
         },
         "overlay-scrim": {
             "$type": "color",
@@ -585,6 +600,16 @@
             "$extensions": {
                 "org.coolms": {
                     "invariant": "code is shown on a dark panel in both schemes"
+                }
+            }
+        },
+        "code-inline-bg": {
+            "$type": "color",
+            "$value": "#f0f2f5",
+            "$description": "Inline code's light tint behind monospace text in the body colour: no colour of its own. The same values as border-light today, named for what it is.",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#212d3f"
                 }
             }
         },
