@@ -3,7 +3,8 @@
    overflow, font family and paper colour). The paper is a fixed white sheet in every scheme, so the system colours
    below (Canvas, CanvasText, LinkText) are white, black and the link blue there; a host sets --cms-mail-link to its
    own link colour. Every rule is a default: a message's own styles, in its stylesheet or inline, always win.
-   A wide table (decided 2026-12-04): each top-level table, not floated, is drawn as
+   A wide message (decided 2026-12-08): src/mail-frame.js fits it. A layout wider than the view is zoomed whole to the
+   view's width; otherwise each top-level table, not floated, and each pre outside a table, is drawn as
    <div class="cms-mail-wide-frame"><div class="cms-mail-wide"><table>, the inner box scrolling sideways. The host's
    measuring code sets three classes on the FRAME (never the box): cms-mail-overflows when box.scrollWidth -
    box.clientWidth > 1; cms-mail-at-start when it does not overflow or |box.scrollLeft| <= 1; cms-mail-at-end when it

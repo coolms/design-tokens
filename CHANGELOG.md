@@ -2,6 +2,12 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+How a received message fits its frame's width, written once for every host.
+
+- **Wide mail, one rule for every host** (as decided on 2026-12-08 by the product owner, replacing the 2026-12-04 rule that never scaled a message): `src/mail-frame.js`, written after the rules in `dist/mail-frame.js`. `fitWideMail(document, viewWidth)` reads the message as drawn and says what it is. **fixed**: a layout of declared width wider than the view that holds at least half the message (a newsletter's layout table) is drawn whole at the view's width (the root zoomed by view / width; the host lets the reader pinch to zoom). **fluid**: a message wider only through elements inside it keeps its size, and each top-level table not floated, and each block of code outside a table, scrolls sideways in its box with the shades. **fits**: left as it is. A fit at the same width changes nothing; at a new width it is undone and made again. `classifyWideMail`, `markWideBox` and `markWideBoxes` are exported too, with the box classes. The code reads and changes only the message's document, loads nothing and needs no script inside the frame; `MAIL_FIT_SOURCE` is the same code as text, for the app to inject. `tests/mail-fit.mjs` draws six invented messages at 390, 720 and 1280 in Chrome under the frame's page policy and holds each to its kind.
+
 ## 0.39.0 (2026-12-05)
 
 Inline code, selected text and a quiet mark on the canvas have their tokens, and the message frame's rules come from one source for every host. The components contract stays 0.28.0; the icon contract stays 0.10.0.
