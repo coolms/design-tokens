@@ -43,6 +43,9 @@ jobs:
         run: node tests/coarse-pointer.mjs
       - name: The app's module carries the state sizes
         run: node tests/state-export.mjs
+      # The runner's Chrome draws each invented message in a frame 390, 720 and 1280 wide.
+      - name: A wide message is zoomed whole, boxed or left alone, as the rule says
+        run: node tests/mail-fit.mjs
       # The check has teeth: a `//` header, as SCSS writes it, must fail it.
       - name: The stylesheet check refuses a // header
         run: |

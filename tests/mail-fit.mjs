@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// How a message fits its frame's width (src/mail-frame.js), measured in a real browser: each message in
+// tests/mail-fit/ is drawn in a frame 390, 720 and 1280 pixels wide, under the frame's strict page policy (no script,
+// nothing loaded but the message's own data: images), with dist/mail-frame.css, and fitted from the page around it, as
+// a web host does, by the code in MAIL_FIT_SOURCE, as the app hands it over. Each frame must come out as the table
+// below says (fixed, fluid, fits), never scroll sideways as a whole, and, when fixed, be drawn at the frame's width.
+// A fit at the same width again changes nothing in the document; a newsletter fitted at 390 and then at 720 is
+// unzoomed and left alone.
+//
+//   node tests/mail-fit.mjs [--browser <path>]
+//
+// The browser is a Chromium one, from --browser, else CHROME, else google-chrome.
+// Exit: 0 CLEAR; 1 FOUND; 2 UNEVALUABLE (the browser could not be run, or sent no result).
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { MAIL_FIT_SOURCE, MAIL_FRAME_CSS } from '../dist/mail-frame.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const fixtures = join(root, 'tests', 'mail-fit');
+const WIDTHS = [390, 720, 1280];
+// What each message is at 390, 720 and 1280.
+const EXPECTED = {
+    'newsletter': ['fixed', 'fits', 'fits'],
+    'data-table': ['fluid', 'fluid', 'fits'],
+    'wide-code': ['fluid', 'fluid', 'fluid'],
+    'large-image': ['fits', 'fits', 'fits'],
+    'responsive': ['fits', 'fits', 'fits'],
+    'declared-table-minor': ['fluid', 'fluid', 'fits'],
+};
+
+const args = process.argv.slice(2);
+const at = args.indexOf('--browser');
+const browser = at === -1 ? (process.env.CHROME ?? 'google-chrome') : args[at + 1];
+
+const names = readdirSync(fixtures).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).sort();
+const missing = Object.keys(EXPECTED).filter((n) => !names.includes(n));
+const unlisted = names.filter((n) => !(n in EXPECTED));
+if (missing.length > 0 || unlisted.length > 0) {
+    console.log(`FOUND -- fixtures and table differ: missing ${missing.join(', ') || 'none'}, unlisted ${unlisted.join(', ') || 'none'}`);
+    process.exit(1);
+}
+
+const POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+const frameDoc = (body) => `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}">`
+    + `<style>${MAIL_FRAME_CSS}html,body{margin:0;padding:8px;background:#fff;}</style></head><body>${body}</body></html>`;
+const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+const frames = [];
+for (const name of names) {
+    const body = readFileSync(join(fixtures, `${name}.html`), 'utf8');
+    WIDTHS.forEach((width) => frames.push(`<iframe data-name="${name}" data-width="${width}" width="${width}" height="600" srcdoc="${attr(frameDoc(body))}"></iframe>`));
+}
+frames.push(`<iframe data-name="newsletter" data-width="390" data-refit="720" width="390" height="600" srcdoc="${attr(frameDoc(readFileSync(join(fixtures, 'newsletter.html'), 'utf8')))}"></iframe>`);
+
+// The page around the frames: fits each one, then writes what it found into #result.
+const page = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">${frames.join('')}
+<pre id="result"></pre>
+<script>
+const rules = (${MAIL_FIT_SOURCE})();
+const loaded = (frame) => new Promise((done) => {
+    // A frame's first document is an empty one; its message is the about:srcdoc one, done when that has loaded.
+    const doc = frame.contentDocument;
+    if (doc && doc.URL === 'about:srcdoc' && doc.readyState === 'complete') done();
+    else frame.addEventListener('load', () => done(), { once: true });
+});
+const measure = (frame, width) => {
+    const doc = frame.contentDocument;
+    const kind = rules.fit(doc, width);
+    const root = doc.documentElement;
+    let changes = 0;
+    const watch = new MutationObserver((list) => { changes += list.length; });
+    watch.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+    rules.fit(doc, width);
+    const again = watch.takeRecords().length + changes;
+    watch.disconnect();
+    return {
+        kind, again,
+        zoom: root.style.zoom || '',
+        // How far right the message draws anything, in the frame's own pixels.
+        drawn: Math.round(Math.max(0, ...[...doc.body.querySelectorAll('*')].map((el) => el.getBoundingClientRect().right))),
+        scrolls: root.scrollWidth > root.clientWidth + 1,
+        boxes: doc.querySelectorAll('.cms-mail-wide-frame').length,
+        overflowing: doc.querySelectorAll('.cms-mail-wide-frame.cms-mail-overflows').length,
+    };
+};
+Promise.all([...document.querySelectorAll('iframe')].map(loaded)).then(() => {
+    const out = [];
+    for (const frame of document.querySelectorAll('iframe')) {
+        const width = Number(frame.dataset.width);
+        const first = measure(frame, width);
+        const row = { name: frame.dataset.name, width, ...first };
+        if (frame.dataset.refit) {
+            const next = Number(frame.dataset.refit);
+            frame.width = String(next);
+            frame.contentDocument.documentElement.getBoundingClientRect();
+            row.refit = { width: next, ...measure(frame, next) };
+        }
+        out.push(row);
+    }
+    document.getElementById('result').textContent = 'RESULT' + JSON.stringify(out) + 'END';
+});
+</script></body></html>`;
+
+const dir = mkdtempSync(join(tmpdir(), 'mail-fit-'));
+const file = join(dir, 'page.html');
+writeFileSync(file, page);
+const run = spawnSync(browser, ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${join(dir, 'profile')}`,
+    '--window-size=1400,1000', '--virtual-time-budget=10000', '--dump-dom', pathToFileURL(file).href], { encoding: 'utf8', timeout: 120_000, maxBuffer: 256 * 1024 * 1024 });
+if (!process.env.MAIL_FIT_KEEP) rmSync(dir, { recursive: true, force: true });
+const found = /<pre id="result">RESULT(.*?)END<\/pre>/s.exec(run.stdout ?? '');
+if (found === null) {
+    console.log(`UNEVALUABLE -- no result from ${browser} (status ${run.status}${run.error ? `, ${run.error.message}` : ''})`);
+    process.exit(2);
+}
+const rows = JSON.parse(found[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+
+const faults = [];
+const check = (row, want, label) => {
+    const where = `${label} at ${row.width}`;
+    if (row.kind !== want) faults.push(`${where}: ${row.kind}, expected ${want}`);
+    if (row.again !== 0) faults.push(`${where}: a second fit at the same width changed the document ${row.again} time(s)`);
+    if (row.scrolls) faults.push(`${where}: the document scrolls sideways`);
+    if (want === 'fixed' && !(Number(row.zoom) > 0 && Number(row.zoom) < 1)) faults.push(`${where}: fixed with zoom "${row.zoom}"`);
+    if (want === 'fixed' && (row.drawn > row.width + 1 || row.drawn < row.width * 0.9)) faults.push(`${where}: fixed but drawn to ${row.drawn}`);
+    if (want !== 'fixed' && row.zoom !== '') faults.push(`${where}: ${want} but zoomed "${row.zoom}"`);
+    if (want === 'fluid' && row.overflowing < 1) faults.push(`${where}: fluid with no box marked as overflowing`);
+};
+for (const row of rows) {
+    if (row.refit) {
+        check(row, 'fixed', `${row.name} (before the width changed)`);
+        check(row.refit, 'fits', `${row.name} (fitted again at a new width)`);
+        continue;
+    }
+    check(row, EXPECTED[row.name][WIDTHS.indexOf(row.width)], row.name);
+}
+for (const row of rows) console.log(`  ${row.name} ${row.width}: ${row.kind}${row.zoom ? ` zoom ${Number(row.zoom).toFixed(3)}` : ''}, boxes ${row.boxes} (${row.overflowing} overflowing)${row.refit ? `; at ${row.refit.width}: ${row.refit.kind}` : ''}`);
+if (faults.length > 0) {
+    console.log(`FOUND -- ${faults.length} fault(s):`);
+    faults.forEach((f) => console.log(`  ${f}`));
+    process.exit(1);
+}
+console.log(`CLEAR -- ${rows.length} frames of ${names.length} messages fit as expected`);
