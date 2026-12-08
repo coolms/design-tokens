@@ -19,7 +19,10 @@
     "./fonts/*": "./fonts/*",
     "./tokens.ts": "./dist/coolms-tokens.ts",
     "./mail-frame.css": "./dist/mail-frame.css",
-    "./mail-frame.js": "./dist/mail-frame.js",
+    "./mail-frame.js": {
+      "types": "./dist/mail-frame.d.ts",
+      "default": "./dist/mail-frame.js"
+    },
     "./contract/components.json": "./contract/components.json",
     "./contract/server-states.json": "./contract/server-states.json",
     "./contract/icons.json": "./contract/icons.json",

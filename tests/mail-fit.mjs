@@ -19,6 +19,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { MAIL_FIT_SOURCE, MAIL_FRAME_CSS } from '../dist/mail-frame.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Every name dist/mail-frame.js exports is declared in dist/mail-frame.d.ts, and the types declare no name it lacks.
+const exported = Object.keys(await import('../dist/mail-frame.js')).sort();
+const declared = [...readFileSync(join(root, 'dist', 'mail-frame.d.ts'), 'utf8').matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]).sort();
+if (exported.join(',') !== declared.join(',')) {
+    console.log(`FOUND -- the module exports ${exported.join(', ')}; its types declare ${declared.join(', ')}`);
+    process.exit(1);
+}
 const fixtures = join(root, 'tests', 'mail-fit');
 const WIDTHS = [390, 720, 1280];
 // What each message is at 390, 720 and 1280.
