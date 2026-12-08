@@ -1,4 +1,4 @@
-/* How a received message fits its frame's width (decided 2026-12-08), the same in every host:
+/* How a received message fits its frame's width, the same in every host:
    - fixed: a layout of declared width wider than the view that holds most of the message (a newsletter's layout table)
      is drawn whole at the view's width: the root is zoomed by view / width, and the host lets the reader pinch to zoom;
    - fluid: a message wider than the view only through elements inside it (a data table, code) keeps its size; each

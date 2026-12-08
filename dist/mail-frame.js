@@ -3,7 +3,7 @@
 export const MAIL_FRAME_CSS = "html,body{font-size:15px;line-height:1.5;overflow-wrap:break-word;}\nimg{max-width:100%;height:auto;}\nhr{max-width:100%;box-sizing:border-box;}\n:where(a[href]){color:var(--cms-mail-link, LinkText);text-decoration:underline;}\n.cms-mail-wide-frame{position:relative;max-width:100%;}\n.cms-mail-wide{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;}\n.cms-mail-wide-frame::before,.cms-mail-wide-frame::after{content:\"\";position:absolute;top:0;bottom:12px;width:24px;pointer-events:none;opacity:0;}\n.cms-mail-wide-frame::before{left:0;background:linear-gradient(to right,#fff,rgba(255,255,255,0));}\n.cms-mail-wide-frame::after{right:0;background:linear-gradient(to left,#fff,rgba(255,255,255,0));}\n.cms-mail-overflows:not(.cms-mail-at-start)::before,.cms-mail-overflows:not(.cms-mail-at-end)::after{opacity:1;}\n:where(.cms-mail-word p){margin:0;}\n";
 
 // From src/mail-frame.js:
-/* How a received message fits its frame's width (decided 2026-12-08), the same in every host:
+/* How a received message fits its frame's width, the same in every host:
    - fixed: a layout of declared width wider than the view that holds most of the message (a newsletter's layout table)
      is drawn whole at the view's width: the root is zoomed by view / width, and the host lets the reader pinch to zoom;
    - fluid: a message wider than the view only through elements inside it (a data table, code) keeps its size; each
