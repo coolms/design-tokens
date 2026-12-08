@@ -37,6 +37,8 @@ const EXPECTED = {
     'large-image': ['fits', 'fits', 'fits'],
     'responsive': ['fits', 'fits', 'fits'],
     'declared-table-minor': ['fluid', 'fluid', 'fits'],
+    'named-elements-table': ['fluid', 'fluid', 'fits'],
+    'named-elements-newsletter': ['fixed', 'fits', 'fits'],
 };
 
 const args = process.argv.slice(2);
@@ -74,10 +76,15 @@ const loaded = (frame) => new Promise((done) => {
     if (doc && doc.URL === 'about:srcdoc' && doc.readyState === 'complete') done();
     else frame.addEventListener('load', () => done(), { once: true });
 });
+// The frame document's members through Document's own getters and functions, as the fit reads them: a message's
+// named elements (named-elements-*) stand in for the document's properties of those names.
+const member = (name) => Object.getOwnPropertyDescriptor(Document.prototype, name);
+const bodyOf = (doc) => member('body').get.call(doc);
+const all = (doc, selector) => Document.prototype.querySelectorAll.call(doc, selector);
 const measure = (frame, width) => {
     const doc = frame.contentDocument;
     const kind = rules.fit(doc, width);
-    const root = doc.documentElement;
+    const root = member('documentElement').get.call(doc);
     let changes = 0;
     const watch = new MutationObserver((list) => { changes += list.length; });
     watch.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
@@ -88,17 +95,23 @@ const measure = (frame, width) => {
         kind, again,
         zoom: root.style.zoom || '',
         // How far right the message draws anything, in the frame's own pixels.
-        drawn: Math.round(Math.max(0, ...[...doc.body.querySelectorAll('*')].map((el) => el.getBoundingClientRect().right))),
+        drawn: Math.round(Math.max(0, ...[...bodyOf(doc).querySelectorAll('*')].map((el) => el.getBoundingClientRect().right))),
         scrolls: root.scrollWidth > root.clientWidth + 1,
-        boxes: doc.querySelectorAll('.cms-mail-wide-frame').length,
-        overflowing: doc.querySelectorAll('.cms-mail-wide-frame.cms-mail-overflows').length,
+        boxes: all(doc, '.cms-mail-wide-frame').length,
+        overflowing: all(doc, '.cms-mail-wide-frame.cms-mail-overflows').length,
     };
 };
 Promise.all([...document.querySelectorAll('iframe')].map(loaded)).then(() => {
     const out = [];
     for (const frame of document.querySelectorAll('iframe')) {
         const width = Number(frame.dataset.width);
-        const first = measure(frame, width);
+        // A fit that throws is that frame's result, never the end of the run.
+        let first;
+        try {
+            first = measure(frame, width);
+        } catch (error) {
+            first = { kind: 'a throw (' + error.message + ')', again: 0, zoom: '', drawn: 0, scrolls: false, boxes: 0, overflowing: 0 };
+        }
         const row = { name: frame.dataset.name, width, ...first };
         if (frame.dataset.refit) {
             const next = Number(frame.dataset.refit);
