@@ -27,6 +27,14 @@ export function mailFit() {
     // What the last fit found (fixed, fluid or fits), on the root.
     const KIND = 'data-cms-mail-fit';
 
+    // The document's members, read through Document's own getters and functions: an element of the message with a
+    // name (<img name="body">) stands in for the document's property of that name, never for these.
+    const member = (name) => Object.getOwnPropertyDescriptor(Document.prototype, name);
+    const bodyOf = (doc) => member('body').get.call(doc);
+    const rootOf = (doc) => member('documentElement').get.call(doc);
+    const all = (doc, selector) => Document.prototype.querySelectorAll.call(doc, selector);
+    const create = (doc, tag) => Document.prototype.createElement.call(doc, tag);
+
     // The width an element declares in pixels: its width attribute as a plain number, else its inline width or
     // min-width in px; 0 for none (a percentage, auto, or a width only the content gives it).
     const declaredWidth = (el) => {
@@ -40,10 +48,10 @@ export function mailFit() {
     };
 
     // How wide the message is drawn: what scrolls sideways in the document as a whole.
-    const contentWidth = (doc) => Math.max(doc.documentElement.scrollWidth, doc.body?.scrollWidth ?? 0);
+    const contentWidth = (doc) => Math.max(rootOf(doc).scrollWidth, bodyOf(doc)?.scrollWidth ?? 0);
 
     // The elements that stand in a box: each table not inside another and not floated, each pre outside a table.
-    const boxable = (doc) => [...doc.body.querySelectorAll('table, pre')].filter((el) => {
+    const boxable = (doc) => [...bodyOf(doc).querySelectorAll('table, pre')].filter((el) => {
         if (el.parentElement?.closest('table') !== null) return false;
         if (el.parentElement?.closest(`.${BOX}`) !== null) return false;
         if (el.tagName === 'PRE') return true;
@@ -52,11 +60,11 @@ export function mailFit() {
 
     // Undoes a fit: the root's zoom and marks, and every box, its element put back where the box stood.
     const unfit = (doc) => {
-        const root = doc.documentElement;
+        const root = rootOf(doc);
         root.style.removeProperty('zoom');
         root.removeAttribute(KIND);
         root.removeAttribute(FITTED);
-        doc.querySelectorAll(`.${FRAME}`).forEach((frame) => {
+        all(doc, `.${FRAME}`).forEach((frame) => {
             const box = frame.firstElementChild;
             if (box !== null && box.classList.contains(BOX)) frame.replaceWith(...box.childNodes);
         });
@@ -68,7 +76,7 @@ export function mailFit() {
      * it and holds at least half the message's height; fluid otherwise.
      */
     const classify = (doc, viewWidth) => {
-        const body = doc.body;
+        const body = bodyOf(doc);
         if (body === null || !(viewWidth > 0)) return 'fits';
         if (contentWidth(doc) <= viewWidth + 1) return 'fits';
         const height = Math.max(body.scrollHeight, 1);
@@ -101,7 +109,7 @@ export function mailFit() {
 
     /** Marks every box's frame in the document (markBox). */
     const markBoxes = (doc) => {
-        doc.querySelectorAll(`.${FRAME} > .${BOX}`).forEach(markBox);
+        all(doc, `.${FRAME} > .${BOX}`).forEach(markBox);
     };
 
     /**
@@ -110,8 +118,8 @@ export function mailFit() {
      * again. Fixed: the root is zoomed so the message is drawn at the view's width. Fluid and fits: the boxes, marked.
      */
     const fit = (doc, viewWidth) => {
-        const root = doc.documentElement;
-        if (doc.body === null) return 'fits';
+        const root = rootOf(doc);
+        if (bodyOf(doc) === null) return 'fits';
         const width = Math.round(viewWidth);
         if (root.getAttribute(FITTED) === String(width) && root.hasAttribute(KIND)) {
             markBoxes(doc);
@@ -123,9 +131,9 @@ export function mailFit() {
             root.style.setProperty('zoom', String(width / contentWidth(doc)));
         } else {
             boxable(doc).forEach((el) => {
-                const frame = doc.createElement('div');
+                const frame = create(doc, 'div');
                 frame.className = FRAME;
-                const box = doc.createElement('div');
+                const box = create(doc, 'div');
                 box.className = BOX;
                 el.replaceWith(frame);
                 frame.append(box);
