@@ -60,6 +60,9 @@ const EXPECTED = {
     // A 600 px layout table holding a paragraph and a 900 px data table: at 390 the layout itself is wider than the
     // view and is zoomed whole; at 720 the layout fits, so only the data table scrolls, in its own box.
     'data-table-in-layout': ['fixed', 'fluid', 'fits'],
+    // A 300-character link with no break point in a layout table's cell, and a long word in a paragraph: the cell wraps
+    // the link at the view's width, so nothing is drawn past the edge.
+    'long-link-cell': ['fits', 'fits', 'fits'],
 };
 
 // The least zoom a fixed message may get, where it is held to a layout's own width and not to a data table it holds:
