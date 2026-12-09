@@ -2,6 +2,10 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+- **The fitting code's text is the same in every engine**: `MAIL_FIT_SOURCE` in `dist/mail-frame.js` is the text of `mailFit` written in as a string when dist is generated, no longer `mailFit.toString()` taken when the module loads. An engine that compiles ahead of time (the app's Hermes) keeps no source, so the script the app hands its WebView could not run and nothing was fitted. `tests/mail-fit-source.mjs` holds dist to it: no `toString` in it, the text equal to `mailFit`'s, and the text alone giving the module's rules.
+
 ## 0.40.0 (2026-12-09)
 
 How a received message fits its frame's width, written once for every host: a layout wider than the view is drawn whole at its width, a wide data table or code scrolls sideways in its box, and a message that fits is left alone. The components contract stays 0.28.0; the icon contract stays 0.10.0.

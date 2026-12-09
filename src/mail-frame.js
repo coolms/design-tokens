@@ -186,5 +186,8 @@ export const markWideBoxes = rules.markBoxes;
 export const MAIL_WIDE_BOX = rules.BOX;
 export const MAIL_WIDE_FRAME = rules.FRAME;
 export const MAIL_WIDE_MARKS = rules.MARKS;
-/** mailFit as text, for a host that hands code over as a string: `(${MAIL_FIT_SOURCE})().fit(document, width)`. */
+/**
+ * mailFit as text, for a host that hands code over as a string: `(${MAIL_FIT_SOURCE})().fit(document, width)`. In dist
+ * the generator writes this text in as a string literal, so it is the same in every engine.
+ */
 export const MAIL_FIT_SOURCE = mailFit.toString();
