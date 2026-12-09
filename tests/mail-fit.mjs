@@ -49,6 +49,14 @@ const EXPECTED = {
     // The same campaign as the server hands it over: its body and html rules name the message's own wrapper, whose
     // sizes and margins a last rule takes away, so its column is no wider than a phone and centres itself.
     'campaign-style-rules-scoped': ['fits', 'fits', 'fits'],
+    // A picture styled 1000 px wide and a rule over a twelve-column table with header cells: the frame rules hold the
+    // picture and the rule to the view's width, so only the table is drawn past the edge, and it is a data table.
+    'image-rule-table': ['fluid', 'fluid', 'fits'],
+    // A narrow table floated beside text: nothing is drawn past the view's edge.
+    'floated-table': ['fits', 'fits', 'fits'],
+    // A full-width table holding a data table with header cells: the outer table declares no pixel width, so the
+    // only element drawn past the edge is the data table, and a table widened by what it holds is no layout.
+    'nested-tables': ['fluid', 'fluid', 'fits'],
 };
 
 const args = process.argv.slice(2);
