@@ -76,10 +76,13 @@ export function mailFit() {
         || [...table.querySelectorAll('td *')].every((el) => PHRASING.has(el.tagName));
 
     // A wide element is a layout unless it is code, or a data table, or a part of one (a cell, a row declaring a width).
-    const layout = (el) => {
+    // Each table is read once per classify (known: table to data table or not).
+    const layout = (el, known) => {
         if (el.tagName === 'PRE' || el.closest('pre') !== null) return false;
         const table = el.tagName === 'TABLE' ? el : el.closest('table');
-        return table === null || !dataTable(table);
+        if (table === null) return true;
+        if (!known.has(table)) known.set(table, dataTable(table));
+        return !known.get(table);
     };
 
     /**
@@ -92,8 +95,9 @@ export function mailFit() {
         const body = bodyOf(doc);
         if (body === null || !(viewWidth > 0)) return 'fits';
         if (contentWidth(doc) <= viewWidth + 1) return 'fits';
+        const known = new Map();
         const laidOut = [...body.querySelectorAll('[width], [style]')].some((el) => declaredWidth(el) > 0
-            && el.getBoundingClientRect().right > viewWidth + 1 && layout(el));
+            && el.getBoundingClientRect().right > viewWidth + 1 && layout(el, known));
         return laidOut ? 'fixed' : 'fluid';
     };
 
