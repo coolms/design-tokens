@@ -57,6 +57,9 @@ const EXPECTED = {
     // A full-width table holding a data table with header cells: the outer table declares no pixel width, so the
     // only element drawn past the edge is the data table, and a table widened by what it holds is no layout.
     'nested-tables': ['fluid', 'fluid', 'fits'],
+    // A 300-character link with no break point in a layout table's cell, and a long word in a paragraph: the cell wraps
+    // the link at the view's width, so nothing is drawn past the edge.
+    'long-link-cell': ['fits', 'fits', 'fits'],
 };
 
 const args = process.argv.slice(2);
