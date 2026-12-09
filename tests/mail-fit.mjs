@@ -43,6 +43,9 @@ const EXPECTED = {
     // of it. The frame is 600 px high, so its scrollbar leaves 705 px of the 720: the block and the margin do not fit.
     'mail-in-two-parts': ['fixed', 'fixed', 'fits'],
     'linked-data-table': ['fluid', 'fluid', 'fits'],
+    // A campaign whose style rules set the body's width (640 px) and take its margins away: wider than a phone by a
+    // width no element declares.
+    'campaign-style-rules': ['fixed', 'fits', 'fits'],
 };
 
 const args = process.argv.slice(2);

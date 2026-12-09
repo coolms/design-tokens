@@ -82,17 +82,29 @@ export function mailFit() {
 
     /**
      * What the message is at this view width, read from the document as drawn with no fit: fits when nothing is more
-     * than a pixel wider than the view; fixed when an element that declares its width in pixels and is drawn past the
-     * view's right edge is a layout, whatever share of the message it holds; fluid when every such element is a data
-     * table or code, or none declares its width.
+     * than a pixel wider than the view; fixed when an element drawn past the view's right edge by a width of its own is a
+     * layout, whatever share of the message it holds; fluid when every such element is a data table or code, or none
+     * has a width of its own. An element has a width of its own when it declares one in pixels (an attribute or an
+     * inline style), or when it is a block (the body among them) drawn past the edge inside a parent that is not: a
+     * block never widens to what it holds, so its width came from the message's style rules. A table or a cell widens
+     * to what it holds, so one widened by a data table inside it is not a cause.
      */
     const classify = (doc, viewWidth) => {
         const body = bodyOf(doc);
         if (body === null || !(viewWidth > 0)) return 'fits';
         if (contentWidth(doc) <= viewWidth + 1) return 'fits';
         const known = new Map();
-        const laidOut = [...body.querySelectorAll('[width], [style]')].some((el) => declaredWidth(el) > 0
-            && el.getBoundingClientRect().right > viewWidth + 1 && layout(el, known));
+        const view = member('defaultView').get.call(doc);
+        const past = (el) => {
+            const drawn = el.getBoundingClientRect();
+            return drawn.width > 0 && drawn.height > 0 && drawn.right > viewWidth + 1;
+        };
+        const ownWidth = (el) => {
+            if (declaredWidth(el) > 0) return true;
+            if (!/^(block|flow-root|list-item|flex|grid)$/.test(view.getComputedStyle(el).display)) return false;
+            return el.parentElement === null || !past(el.parentElement);
+        };
+        const laidOut = [body, ...body.querySelectorAll('*')].some((el) => past(el) && ownWidth(el) && layout(el, known));
         return laidOut ? 'fixed' : 'fluid';
     };
 
