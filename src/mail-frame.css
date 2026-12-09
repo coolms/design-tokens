@@ -10,11 +10,14 @@
    box.clientWidth > 1; cms-mail-at-start when it does not overflow or |box.scrollLeft| <= 1; cms-mail-at-end when it
    does not overflow or |box.scrollLeft| >= scrollWidth - clientWidth - 1. It marks on each fit (load, any resize of
    the content: images, fonts, the frame's width) and on each box's scroll. The shades are these rules' pseudo-elements
-   on the frame, above the table, never an element the host inserts. */
+   on the frame, above the table, never an element the host inserts.
+   A link in a table cell breaks anywhere: a long address with no break point (a tracking link) would otherwise set its
+   cell's least width and widen the table past the view. Only links do: a data table's figures and words stay whole. */
 html,body{font-size:15px;line-height:1.5;overflow-wrap:break-word;}
 img{max-width:100%;height:auto;}
 hr{max-width:100%;box-sizing:border-box;}
 :where(a[href]){color:var(--cms-mail-link, LinkText);text-decoration:underline;}
+:where(td a[href],th a[href]){overflow-wrap:anywhere;}
 .cms-mail-wide-frame{position:relative;max-width:100%;}
 .cms-mail-wide{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;}
 .cms-mail-wide-frame::before,.cms-mail-wide-frame::after{content:"";position:absolute;top:0;bottom:12px;width:24px;pointer-events:none;opacity:0;}

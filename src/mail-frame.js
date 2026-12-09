@@ -54,6 +54,31 @@ export function mailFit() {
         return !/^(left|right)$/i.test(el.getAttribute('align') ?? '') && !/(^|;)\s*float\s*:\s*(left|right)/i.test(el.getAttribute('style') ?? '');
     });
 
+    // The data tables a layout holds: each data table inside a layout table's cell, not inside another data table.
+    // Each is boxed before the message is read, held to its cell's width, so it never widens the layout around it.
+    const heldByLayout = (doc) => [...bodyOf(doc).querySelectorAll('table')].filter((table) => {
+        const around = table.parentElement?.closest('table') ?? null;
+        if (around === null || !dataTable(table)) return false;
+        for (let up = around; up !== null; up = up.parentElement?.closest('table') ?? null) if (dataTable(up)) return false;
+        return true;
+    });
+
+    // Draws an element in a box inside a frame, where the element stood. Held: the frame takes its container's width
+    // and gives the container none of its own (no width while the container is sized, all of it once it is).
+    const boxIn = (doc, el, held) => {
+        const frame = create(doc, 'div');
+        frame.className = FRAME;
+        if (held) {
+            frame.style.setProperty('width', '0');
+            frame.style.setProperty('min-width', '100%');
+        }
+        const box = create(doc, 'div');
+        box.className = BOX;
+        el.replaceWith(frame);
+        frame.append(box);
+        box.append(el);
+    };
+
     // Undoes a fit: the root's zoom and marks, and every box, its element put back where the box stood.
     const unfit = (doc) => {
         const root = rootOf(doc);
@@ -66,9 +91,11 @@ export function mailFit() {
         });
     };
 
-    // A data table: it has header cells, or every cell holds only text and phrasing elements.
-    const dataTable = (table) => table.querySelector('th') !== null
-        || [...table.querySelectorAll('td *')].every((el) => PHRASING.has(el.tagName));
+    // A data table: it has header cells of its own, or every cell of its own holds only text and phrasing elements. A
+    // table inside one of its cells is no phrasing, so a layout holding a data table stays a layout.
+    const ownCells = (table, tag) => [...table.querySelectorAll(tag)].filter((cell) => cell.closest('table') === table);
+    const dataTable = (table) => ownCells(table, 'th').length > 0
+        || ownCells(table, 'td').every((cell) => [...cell.querySelectorAll('*')].every((el) => PHRASING.has(el.tagName)));
 
     // A wide element is a layout unless it is code, or a data table, or a part of one (a cell, a row declaring a width).
     // Each table is read once per classify (known: table to data table or not).
@@ -133,39 +160,48 @@ export function mailFit() {
     };
 
     /**
-     * Fits the message to a view this wide and says what it found. A fit at the width of the last one changes nothing
+     * Fits the message to a view this wide and says what it found. A fit at the width of the last one, of the same body
      * (a host may call it on every change it observes); at another width the last fit is undone and the message read
      * again. It reads the room the document has: the view's width, less a scrollbar drawn inside the frame. Fixed: the
      * root is zoomed so the message is drawn at that width. Fluid and fits: the boxes, marked.
      */
+    // What the body held when each document was last fitted: its first node and how many. A host that writes a new
+    // message into the same document gives the body new nodes, so the last fit no longer describes it.
+    const held = new WeakMap();
+    const holds = (doc) => {
+        const body = bodyOf(doc);
+        return body === null ? null : { first: body.firstChild, count: body.childNodes.length };
+    };
     const fit = (doc, viewWidth) => {
         const root = rootOf(doc);
         if (bodyOf(doc) === null) return 'fits';
         const width = Math.round(viewWidth);
-        if (root.getAttribute(FITTED) === String(width) && root.hasAttribute(KIND)) {
+        const last = held.get(doc);
+        const now = holds(doc);
+        if (root.getAttribute(FITTED) === String(width) && root.hasAttribute(KIND)
+            && last !== undefined && last.first === now.first && last.count === now.count) {
             markBoxes(doc);
             return root.getAttribute(KIND);
         }
         unfit(doc);
         // The room the document has: the view's width, less a scrollbar the frame draws inside it.
         const room = root.clientWidth > 0 ? Math.min(width, root.clientWidth) : width;
-        const kind = classify(doc, room);
+        // A message wider than the room: each data table a layout holds scrolls in its own box, whatever the layout
+        // does. Boxed first, the layout is read (and zoomed, when it is wider than the view) at its own width, not at
+        // the data table's. A message that fits as drawn shows its tables whole.
+        if (contentWidth(doc) > room + 1) heldByLayout(doc).forEach((table) => boxIn(doc, table, true));
+        let kind = classify(doc, room);
         if (kind === 'fixed') {
             root.style.setProperty('zoom', String(room / contentWidth(doc)));
         } else {
-            boxable(doc).forEach((el) => {
-                const frame = create(doc, 'div');
-                frame.className = FRAME;
-                const box = create(doc, 'div');
-                box.className = BOX;
-                el.replaceWith(frame);
-                frame.append(box);
-                box.append(el);
-            });
-            markBoxes(doc);
+            boxable(doc).forEach((el) => boxIn(doc, el, false));
         }
+        markBoxes(doc);
+        // Fits, but a data table scrolls in its box: fluid.
+        if (kind === 'fits' && all(doc, `.${FRAME}.${MARKS.overflows}`).length > 0) kind = 'fluid';
         root.setAttribute(KIND, kind);
         root.setAttribute(FITTED, String(width));
+        held.set(doc, holds(doc));
         return kind;
     };
 
@@ -186,5 +222,8 @@ export const markWideBoxes = rules.markBoxes;
 export const MAIL_WIDE_BOX = rules.BOX;
 export const MAIL_WIDE_FRAME = rules.FRAME;
 export const MAIL_WIDE_MARKS = rules.MARKS;
-/** mailFit as text, for a host that hands code over as a string: `(${MAIL_FIT_SOURCE})().fit(document, width)`. */
+/**
+ * mailFit as text, for a host that hands code over as a string: `(${MAIL_FIT_SOURCE})().fit(document, width)`. In dist
+ * the generator writes this text in as a string literal, so it is the same in every engine.
+ */
 export const MAIL_FIT_SOURCE = mailFit.toString();

@@ -49,6 +49,26 @@ const EXPECTED = {
     // The same campaign as the server hands it over: its body and html rules name the message's own wrapper, whose
     // sizes and margins a last rule takes away, so its column is no wider than a phone and centres itself.
     'campaign-style-rules-scoped': ['fits', 'fits', 'fits'],
+    // A picture styled 1000 px wide and a rule over a twelve-column table with header cells: the frame rules hold the
+    // picture and the rule to the view's width, so only the table is drawn past the edge, and it is a data table.
+    'image-rule-table': ['fluid', 'fluid', 'fits'],
+    // A narrow table floated beside text: nothing is drawn past the view's edge.
+    'floated-table': ['fits', 'fits', 'fits'],
+    // A full-width table holding a data table with header cells: the outer table declares no pixel width, so the
+    // only element drawn past the edge is the data table, and a table widened by what it holds is no layout.
+    'nested-tables': ['fluid', 'fluid', 'fits'],
+    // A 600 px layout table holding a paragraph and a 900 px data table: at 390 the layout itself is wider than the
+    // view and is zoomed whole; at 720 the layout fits, so only the data table scrolls, in its own box.
+    'data-table-in-layout': ['fixed', 'fluid', 'fits'],
+    // A 300-character link with no break point in a layout table's cell, and a long word in a paragraph: the cell wraps
+    // the link at the view's width, so nothing is drawn past the edge.
+    'long-link-cell': ['fits', 'fits', 'fits'],
+};
+
+// The least zoom a fixed message may get, where it is held to a layout's own width and not to a data table it holds:
+// 600 px of layout and its padding at 390 is about 0.63; zoomed by the data table's 900 it would be about 0.42.
+const ZOOM_AT_LEAST = {
+    'data-table-in-layout': [0.6, null, null],
 };
 
 const args = process.argv.slice(2);
@@ -73,6 +93,8 @@ for (const name of names) {
     const body = readFileSync(join(fixtures, `${name}.html`), 'utf8');
     WIDTHS.forEach((width) => frames.push(`<iframe data-name="${name}" data-width="${width}" width="${width}" height="600" srcdoc="${attr(frameDoc(body))}"></iframe>`));
 }
+// The same document given its message again (a host that writes a new message into its frame): fitted again.
+frames.push(`<iframe data-name="data-table" data-width="390" data-rewrite="1" width="390" height="600" srcdoc="${attr(frameDoc(readFileSync(join(fixtures, 'data-table.html'), 'utf8')))}"></iframe>`);
 frames.push(`<iframe data-name="newsletter" data-width="390" data-refit="720" width="390" height="600" srcdoc="${attr(frameDoc(readFileSync(join(fixtures, 'newsletter.html'), 'utf8')))}"></iframe>`);
 
 // The page around the frames: fits each one, then writes what it found into #result.
@@ -104,8 +126,10 @@ const measure = (frame, width) => {
     return {
         kind, again,
         zoom: root.style.zoom || '',
-        // How far right the message draws anything, in the frame's own pixels.
-        drawn: Math.round(Math.max(0, ...[...bodyOf(doc).querySelectorAll('*')].map((el) => el.getBoundingClientRect().right))),
+        // How far right the message draws anything, in the frame's own pixels; what a box holds is clipped to the box.
+        drawn: Math.round(Math.max(0, ...[...bodyOf(doc).querySelectorAll('*')]
+            .filter((el) => el.parentElement?.closest('.cms-mail-wide') === null)
+            .map((el) => el.getBoundingClientRect().right))),
         scrolls: root.scrollWidth > root.clientWidth + 1,
         boxes: all(doc, '.cms-mail-wide-frame').length,
         // An element marked data-centred: its room left and right, in the frame's own pixels.
@@ -123,6 +147,7 @@ Promise.all([...document.querySelectorAll('iframe')].map(loaded)).then(() => {
     for (const frame of document.querySelectorAll('iframe')) {
         const width = Number(frame.dataset.width);
         // A fit that throws is that frame's result, never the end of the run.
+        const original = frame.dataset.rewrite ? bodyOf(frame.contentDocument).innerHTML : '';
         let first;
         try {
             first = measure(frame, width);
@@ -130,6 +155,11 @@ Promise.all([...document.querySelectorAll('iframe')].map(loaded)).then(() => {
             first = { kind: 'a throw (' + error.message + ')', again: 0, zoom: '', drawn: 0, scrolls: false, boxes: 0, overflowing: 0 };
         }
         const row = { name: frame.dataset.name, width, ...first };
+        if (frame.dataset.rewrite) {
+            // The message as the host wrote it, before any fit, written in again as new nodes.
+            bodyOf(frame.contentDocument).innerHTML = original;
+            row.rewrite = { width, ...measure(frame, width) };
+        }
         if (frame.dataset.refit) {
             const next = Number(frame.dataset.refit);
             frame.width = String(next);
@@ -162,12 +192,19 @@ const check = (row, want, label) => {
     if (row.again !== 0) faults.push(`${where}: a second fit at the same width changed the document ${row.again} time(s)`);
     if (row.scrolls) faults.push(`${where}: the document scrolls sideways`);
     if (want === 'fixed' && !(Number(row.zoom) > 0 && Number(row.zoom) < 1)) faults.push(`${where}: fixed with zoom "${row.zoom}"`);
+    const least = ZOOM_AT_LEAST[row.name]?.[WIDTHS.indexOf(row.width)] ?? null;
+    if (least !== null && !(Number(row.zoom) >= least)) faults.push(`${where}: zoom "${row.zoom}", less than ${least}: zoomed by what the layout holds, not by the layout`);
     if (want === 'fixed' && (row.drawn > row.width + 1 || row.drawn < row.width * 0.9)) faults.push(`${where}: fixed but drawn to ${row.drawn}`);
     if (want !== 'fixed' && row.zoom !== '') faults.push(`${where}: ${want} but zoomed "${row.zoom}"`);
     if (want === 'fluid' && row.overflowing < 1) faults.push(`${where}: fluid with no box marked as overflowing`);
     if (want === 'fits' && row.centred !== null && Math.abs(row.centred[0] - row.centred[1]) > 2) faults.push(`${where}: the centred column has ${row.centred[0]} px left and ${row.centred[1]} px right`);
 };
 for (const row of rows) {
+    if (row.rewrite) {
+        check(row, EXPECTED[row.name][WIDTHS.indexOf(row.width)], `${row.name} (before its message was written again)`);
+        check(row.rewrite, EXPECTED[row.name][WIDTHS.indexOf(row.width)], `${row.name} (its message written again, the same width)`);
+        continue;
+    }
     if (row.refit) {
         check(row, 'fixed', `${row.name} (before the width changed)`);
         check(row.refit, 'fits', `${row.name} (fitted again at a new width)`);
