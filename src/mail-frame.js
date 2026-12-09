@@ -133,16 +133,26 @@ export function mailFit() {
     };
 
     /**
-     * Fits the message to a view this wide and says what it found. A fit at the width of the last one changes nothing
+     * Fits the message to a view this wide and says what it found. A fit at the width of the last one, of the same body
      * (a host may call it on every change it observes); at another width the last fit is undone and the message read
      * again. It reads the room the document has: the view's width, less a scrollbar drawn inside the frame. Fixed: the
      * root is zoomed so the message is drawn at that width. Fluid and fits: the boxes, marked.
      */
+    // What the body held when each document was last fitted: its first node and how many. A host that writes a new
+    // message into the same document gives the body new nodes, so the last fit no longer describes it.
+    const held = new WeakMap();
+    const holds = (doc) => {
+        const body = bodyOf(doc);
+        return body === null ? null : { first: body.firstChild, count: body.childNodes.length };
+    };
     const fit = (doc, viewWidth) => {
         const root = rootOf(doc);
         if (bodyOf(doc) === null) return 'fits';
         const width = Math.round(viewWidth);
-        if (root.getAttribute(FITTED) === String(width) && root.hasAttribute(KIND)) {
+        const last = held.get(doc);
+        const now = holds(doc);
+        if (root.getAttribute(FITTED) === String(width) && root.hasAttribute(KIND)
+            && last !== undefined && last.first === now.first && last.count === now.count) {
             markBoxes(doc);
             return root.getAttribute(KIND);
         }
@@ -166,6 +176,7 @@ export function mailFit() {
         }
         root.setAttribute(KIND, kind);
         root.setAttribute(FITTED, String(width));
+        held.set(doc, holds(doc));
         return kind;
     };
 

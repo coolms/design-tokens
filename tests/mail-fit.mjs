@@ -81,6 +81,8 @@ for (const name of names) {
     const body = readFileSync(join(fixtures, `${name}.html`), 'utf8');
     WIDTHS.forEach((width) => frames.push(`<iframe data-name="${name}" data-width="${width}" width="${width}" height="600" srcdoc="${attr(frameDoc(body))}"></iframe>`));
 }
+// The same document given its message again (a host that writes a new message into its frame): fitted again.
+frames.push(`<iframe data-name="data-table" data-width="390" data-rewrite="1" width="390" height="600" srcdoc="${attr(frameDoc(readFileSync(join(fixtures, 'data-table.html'), 'utf8')))}"></iframe>`);
 frames.push(`<iframe data-name="newsletter" data-width="390" data-refit="720" width="390" height="600" srcdoc="${attr(frameDoc(readFileSync(join(fixtures, 'newsletter.html'), 'utf8')))}"></iframe>`);
 
 // The page around the frames: fits each one, then writes what it found into #result.
@@ -131,6 +133,7 @@ Promise.all([...document.querySelectorAll('iframe')].map(loaded)).then(() => {
     for (const frame of document.querySelectorAll('iframe')) {
         const width = Number(frame.dataset.width);
         // A fit that throws is that frame's result, never the end of the run.
+        const original = frame.dataset.rewrite ? bodyOf(frame.contentDocument).innerHTML : '';
         let first;
         try {
             first = measure(frame, width);
@@ -138,6 +141,11 @@ Promise.all([...document.querySelectorAll('iframe')].map(loaded)).then(() => {
             first = { kind: 'a throw (' + error.message + ')', again: 0, zoom: '', drawn: 0, scrolls: false, boxes: 0, overflowing: 0 };
         }
         const row = { name: frame.dataset.name, width, ...first };
+        if (frame.dataset.rewrite) {
+            // The message as the host wrote it, before any fit, written in again as new nodes.
+            bodyOf(frame.contentDocument).innerHTML = original;
+            row.rewrite = { width, ...measure(frame, width) };
+        }
         if (frame.dataset.refit) {
             const next = Number(frame.dataset.refit);
             frame.width = String(next);
@@ -176,6 +184,11 @@ const check = (row, want, label) => {
     if (want === 'fits' && row.centred !== null && Math.abs(row.centred[0] - row.centred[1]) > 2) faults.push(`${where}: the centred column has ${row.centred[0]} px left and ${row.centred[1]} px right`);
 };
 for (const row of rows) {
+    if (row.rewrite) {
+        check(row, EXPECTED[row.name][WIDTHS.indexOf(row.width)], `${row.name} (before its message was written again)`);
+        check(row.rewrite, EXPECTED[row.name][WIDTHS.indexOf(row.width)], `${row.name} (its message written again, the same width)`);
+        continue;
+    }
     if (row.refit) {
         check(row, 'fixed', `${row.name} (before the width changed)`);
         check(row.refit, 'fits', `${row.name} (fitted again at a new width)`);
