@@ -57,9 +57,18 @@ const EXPECTED = {
     // A full-width table holding a data table with header cells: the outer table declares no pixel width, so the
     // only element drawn past the edge is the data table, and a table widened by what it holds is no layout.
     'nested-tables': ['fluid', 'fluid', 'fits'],
+    // A 600 px layout table holding a paragraph and a 900 px data table: at 390 the layout itself is wider than the
+    // view and is zoomed whole; at 720 the layout fits, so only the data table scrolls, in its own box.
+    'data-table-in-layout': ['fixed', 'fluid', 'fits'],
     // A 300-character link with no break point in a layout table's cell, and a long word in a paragraph: the cell wraps
     // the link at the view's width, so nothing is drawn past the edge.
     'long-link-cell': ['fits', 'fits', 'fits'],
+};
+
+// The least zoom a fixed message may get, where it is held to a layout's own width and not to a data table it holds:
+// 600 px of layout and its padding at 390 is about 0.63; zoomed by the data table's 900 it would be about 0.42.
+const ZOOM_AT_LEAST = {
+    'data-table-in-layout': [0.6, null, null],
 };
 
 const args = process.argv.slice(2);
@@ -117,8 +126,10 @@ const measure = (frame, width) => {
     return {
         kind, again,
         zoom: root.style.zoom || '',
-        // How far right the message draws anything, in the frame's own pixels.
-        drawn: Math.round(Math.max(0, ...[...bodyOf(doc).querySelectorAll('*')].map((el) => el.getBoundingClientRect().right))),
+        // How far right the message draws anything, in the frame's own pixels; what a box holds is clipped to the box.
+        drawn: Math.round(Math.max(0, ...[...bodyOf(doc).querySelectorAll('*')]
+            .filter((el) => el.parentElement?.closest('.cms-mail-wide') === null)
+            .map((el) => el.getBoundingClientRect().right))),
         scrolls: root.scrollWidth > root.clientWidth + 1,
         boxes: all(doc, '.cms-mail-wide-frame').length,
         // An element marked data-centred: its room left and right, in the frame's own pixels.
@@ -181,6 +192,8 @@ const check = (row, want, label) => {
     if (row.again !== 0) faults.push(`${where}: a second fit at the same width changed the document ${row.again} time(s)`);
     if (row.scrolls) faults.push(`${where}: the document scrolls sideways`);
     if (want === 'fixed' && !(Number(row.zoom) > 0 && Number(row.zoom) < 1)) faults.push(`${where}: fixed with zoom "${row.zoom}"`);
+    const least = ZOOM_AT_LEAST[row.name]?.[WIDTHS.indexOf(row.width)] ?? null;
+    if (least !== null && !(Number(row.zoom) >= least)) faults.push(`${where}: zoom "${row.zoom}", less than ${least}: zoomed by what the layout holds, not by the layout`);
     if (want === 'fixed' && (row.drawn > row.width + 1 || row.drawn < row.width * 0.9)) faults.push(`${where}: fixed but drawn to ${row.drawn}`);
     if (want !== 'fixed' && row.zoom !== '') faults.push(`${where}: ${want} but zoomed "${row.zoom}"`);
     if (want === 'fluid' && row.overflowing < 1) faults.push(`${where}: fluid with no box marked as overflowing`);
