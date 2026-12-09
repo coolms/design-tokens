@@ -46,6 +46,9 @@ const EXPECTED = {
     // A campaign whose style rules set the body's width (640 px) and take its margins away: wider than a phone by a
     // width no element declares.
     'campaign-style-rules': ['fixed', 'fits', 'fits'],
+    // The same campaign as the server hands it over: its body and html rules name the message's own wrapper, whose
+    // sizes and margins a last rule takes away, so its column is no wider than a phone and centres itself.
+    'campaign-style-rules-scoped': ['fits', 'fits', 'fits'],
 };
 
 const args = process.argv.slice(2);
@@ -105,6 +108,13 @@ const measure = (frame, width) => {
         drawn: Math.round(Math.max(0, ...[...bodyOf(doc).querySelectorAll('*')].map((el) => el.getBoundingClientRect().right))),
         scrolls: root.scrollWidth > root.clientWidth + 1,
         boxes: all(doc, '.cms-mail-wide-frame').length,
+        // An element marked data-centred: its room left and right, in the frame's own pixels.
+        centred: (() => {
+            const el = all(doc, '[data-centred]')[0];
+            if (el === undefined) return null;
+            const drawn = el.getBoundingClientRect();
+            return [Math.round(drawn.left), Math.round(root.clientWidth - drawn.right)];
+        })(),
         overflowing: all(doc, '.cms-mail-wide-frame.cms-mail-overflows').length,
     };
 };
@@ -155,6 +165,7 @@ const check = (row, want, label) => {
     if (want === 'fixed' && (row.drawn > row.width + 1 || row.drawn < row.width * 0.9)) faults.push(`${where}: fixed but drawn to ${row.drawn}`);
     if (want !== 'fixed' && row.zoom !== '') faults.push(`${where}: ${want} but zoomed "${row.zoom}"`);
     if (want === 'fluid' && row.overflowing < 1) faults.push(`${where}: fluid with no box marked as overflowing`);
+    if (want === 'fits' && row.centred !== null && Math.abs(row.centred[0] - row.centred[1]) > 2) faults.push(`${where}: the centred column has ${row.centred[0]} px left and ${row.centred[1]} px right`);
 };
 for (const row of rows) {
     if (row.refit) {
