@@ -46,6 +46,8 @@ jobs:
       # The runner's Chrome draws each invented message in a frame 390, 720 and 1280 wide.
       - name: A wide message is zoomed whole, boxed or left alone, as the rule says
         run: node tests/mail-fit.mjs
+      - name: The fitting code's text is written in, the same in every engine
+        run: node tests/mail-fit-source.mjs
       # The check has teeth: a `//` header, as SCSS writes it, must fail it.
       - name: The stylesheet check refuses a // header
         run: |
