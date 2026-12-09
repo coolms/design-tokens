@@ -39,6 +39,10 @@ const EXPECTED = {
     'declared-table-minor': ['fluid', 'fluid', 'fits'],
     'named-elements-table': ['fluid', 'fluid', 'fits'],
     'named-elements-newsletter': ['fixed', 'fits', 'fits'],
+    // A layout in two parts: text that fits over a 700 px block (a picture, a heading, a button) holding less than half
+    // of it. The frame is 600 px high, so its scrollbar leaves 705 px of the 720: the block and the margin do not fit.
+    'mail-in-two-parts': ['fixed', 'fixed', 'fits'],
+    'linked-data-table': ['fluid', 'fluid', 'fits'],
 };
 
 const args = process.argv.slice(2);

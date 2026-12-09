@@ -1,7 +1,7 @@
 /* How a received message fits its frame's width, the same in every host:
-   - fixed: a layout of declared width wider than the view that holds most of the message (a newsletter's layout table)
+   - fixed: a message wider than the view through a layout (a newsletter's layout table, a wide picture, block or rule)
      is drawn whole at the view's width: the root is zoomed by view / width, and the host lets the reader pinch to zoom;
-   - fluid: a message wider than the view only through elements inside it (a data table, code) keeps its size; each
+   - fluid: a message wider than the view only through data tables and code keeps its size; each
      top-level table not floated, and each block of code outside a table, stands in a box that scrolls sideways, with
      the shades of mail-frame.css on the box's frame;
    - fits: a message no wider than the view is left as it is (its tables stand in boxes, which then do nothing).
@@ -15,8 +15,9 @@ export function mailFit() {
     const BOX = 'cms-mail-wide';
     const FRAME = 'cms-mail-wide-frame';
     const MARKS = { overflows: 'cms-mail-overflows', atStart: 'cms-mail-at-start', atEnd: 'cms-mail-at-end' };
-    // The share of the message's height a layout holds before the message counts as laid out at that width.
-    const LAYOUT_SHARE = 0.5;
+    // What a data table's cells may hold: text and phrasing elements. A cell holding anything else (a picture, a
+    // button, a field, a nested table, a block) makes its table a layout.
+    const PHRASING = new Set(['A', 'SPAN', 'B', 'STRONG', 'I', 'EM', 'U', 'SMALL', 'SUP', 'SUB', 'BR', 'CODE', 'FONT', 'ABBR', 'TIME']);
     // How wide a view the document was last fitted to, on its root; a fit at the same width changes nothing.
     const FITTED = 'data-cms-mail-fit-width';
     // What the last fit found (fixed, fluid or fits), on the root.
@@ -65,22 +66,30 @@ export function mailFit() {
         });
     };
 
+    // A data table: it has header cells, or every cell holds only text and phrasing elements.
+    const dataTable = (table) => table.querySelector('th') !== null
+        || [...table.querySelectorAll('td *')].every((el) => PHRASING.has(el.tagName));
+
+    // A wide element is a layout unless it is code, or a data table, or a part of one (a cell, a row declaring a width).
+    const layout = (el) => {
+        if (el.tagName === 'PRE' || el.closest('pre') !== null) return false;
+        const table = el.tagName === 'TABLE' ? el : el.closest('table');
+        return table === null || !dataTable(table);
+    };
+
     /**
      * What the message is at this view width, read from the document as drawn with no fit: fits when nothing is more
-     * than a pixel wider than the view; fixed when an element declaring a width wider than the view is drawn wider than
-     * it and holds at least half the message's height; fluid otherwise.
+     * than a pixel wider than the view; fixed when an element that declares its width in pixels and is drawn past the
+     * view's right edge is a layout, whatever share of the message it holds; fluid when every such element is a data
+     * table or code, or none declares its width.
      */
     const classify = (doc, viewWidth) => {
         const body = bodyOf(doc);
         if (body === null || !(viewWidth > 0)) return 'fits';
         if (contentWidth(doc) <= viewWidth + 1) return 'fits';
-        const height = Math.max(body.scrollHeight, 1);
-        const layout = [...body.querySelectorAll('[width], [style]')].some((el) => {
-            if (declaredWidth(el) <= viewWidth + 1) return false;
-            const drawn = el.getBoundingClientRect();
-            return drawn.width > viewWidth + 1 && drawn.height >= LAYOUT_SHARE * height;
-        });
-        return layout ? 'fixed' : 'fluid';
+        const laidOut = [...body.querySelectorAll('[width], [style]')].some((el) => declaredWidth(el) > 0
+            && el.getBoundingClientRect().right > viewWidth + 1 && layout(el));
+        return laidOut ? 'fixed' : 'fluid';
     };
 
     /**
@@ -110,7 +119,8 @@ export function mailFit() {
     /**
      * Fits the message to a view this wide and says what it found. A fit at the width of the last one changes nothing
      * (a host may call it on every change it observes); at another width the last fit is undone and the message read
-     * again. Fixed: the root is zoomed so the message is drawn at the view's width. Fluid and fits: the boxes, marked.
+     * again. It reads the room the document has: the view's width, less a scrollbar drawn inside the frame. Fixed: the
+     * root is zoomed so the message is drawn at that width. Fluid and fits: the boxes, marked.
      */
     const fit = (doc, viewWidth) => {
         const root = rootOf(doc);
@@ -121,9 +131,11 @@ export function mailFit() {
             return root.getAttribute(KIND);
         }
         unfit(doc);
-        const kind = classify(doc, width);
+        // The room the document has: the view's width, less a scrollbar the frame draws inside it.
+        const room = root.clientWidth > 0 ? Math.min(width, root.clientWidth) : width;
+        const kind = classify(doc, room);
         if (kind === 'fixed') {
-            root.style.setProperty('zoom', String(width / contentWidth(doc)));
+            root.style.setProperty('zoom', String(room / contentWidth(doc)));
         } else {
             boxable(doc).forEach((el) => {
                 const frame = create(doc, 'div');
