@@ -2,6 +2,13 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.40.2 (2026-12-10)
+
+A button inside a letter is drawn as part of the letter: a table of a single cell is never a data table. The components contract stays 0.28.0; the icon contract stays 0.10.0.
+
+- **A one-cell table is part of the layout**: a table with one cell or none (a button, a coloured band) is never a data table, so a fit never boxes it on its own. At 0.40.1 a one-cell table whose cell held only a link counted as a data table, so in a letter wider than the view it got a scroll box of its own inside the zoomed layout. A table with more cells reads as before.
+- **The fit test checks a marked element by its own box**: `tests/mail-fit/button-in-layout.html` (a 640 px letter holding a 200 px button, marked `data-no-box`) fits at 390 (zoomed whole), 720 and 1280; the check finds a marked element drawn in a scroll box of its own. When a message fits, each table not inside another is boxed whole, the letter among them, and a button inside it scrolls with the letter.
+
 ## 0.40.1 (2026-12-09)
 
 The mail fit runs the same in every engine and fits what 0.40.0 left unfitted: a message written again into the same frame, a long link in a table cell, and a data table inside a layout. The components contract stays 0.28.0; the icon contract stays 0.10.0.
