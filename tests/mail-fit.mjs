@@ -63,6 +63,10 @@ const EXPECTED = {
     // A 300-character link with no break point in a layout table's cell, and a long word in a paragraph: the cell wraps
     // the link at the view's width, so nothing is drawn past the edge.
     'long-link-cell': ['fits', 'fits', 'fits'],
+    // A 640 px layout (a picture, a heading, a paragraph) holding a 200 px button: a one-cell table whose cell holds
+    // only a link. At 390 the layout is zoomed whole; the button is part of it, not a data table, and is drawn in no
+    // scroll box (it is marked data-no-box).
+    'button-in-layout': ['fixed', 'fits', 'fits'],
 };
 
 // The least zoom a fixed message may get, where it is held to a layout's own width and not to a data table it holds:
@@ -132,6 +136,9 @@ const measure = (frame, width) => {
             .map((el) => el.getBoundingClientRect().right))),
         scrolls: root.scrollWidth > root.clientWidth + 1,
         boxes: all(doc, '.cms-mail-wide-frame').length,
+        // Elements the message marks data-no-box drawn in a scroll box of their own. One inside a layout that is boxed
+        // whole (as each table not inside another is, when the message fits) scrolls with its layout, not on its own.
+        boxed: [...all(doc, '[data-no-box]')].filter((el) => el.parentElement?.classList.contains('cms-mail-wide') === true).length,
         // An element marked data-centred: its room left and right, in the frame's own pixels.
         centred: (() => {
             const el = all(doc, '[data-centred]')[0];
@@ -196,6 +203,7 @@ const check = (row, want, label) => {
     if (least !== null && !(Number(row.zoom) >= least)) faults.push(`${where}: zoom "${row.zoom}", less than ${least}: zoomed by what the layout holds, not by the layout`);
     if (want === 'fixed' && (row.drawn > row.width + 1 || row.drawn < row.width * 0.9)) faults.push(`${where}: fixed but drawn to ${row.drawn}`);
     if (want !== 'fixed' && row.zoom !== '') faults.push(`${where}: ${want} but zoomed "${row.zoom}"`);
+    if (row.boxed > 0) faults.push(`${where}: ${row.boxed} element(s) marked data-no-box drawn in a scroll box`);
     if (want === 'fluid' && row.overflowing < 1) faults.push(`${where}: fluid with no box marked as overflowing`);
     if (want === 'fits' && row.centred !== null && Math.abs(row.centred[0] - row.centred[1]) > 2) faults.push(`${where}: the centred column has ${row.centred[0]} px left and ${row.centred[1]} px right`);
 };
