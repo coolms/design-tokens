@@ -91,11 +91,16 @@ export function mailFit() {
         });
     };
 
-    // A data table: it has header cells of its own, or every cell of its own holds only text and phrasing elements. A
-    // table inside one of its cells is no phrasing, so a layout holding a data table stays a layout.
+    // A data table: it has header cells of its own, or it has more than one cell of its own and every one holds only
+    // text and phrasing elements. A table of a single cell is never a data table: it is a part of the layout (a button,
+    // a coloured band). A table inside one of its cells is no phrasing, so a layout holding a data table stays a layout.
     const ownCells = (table, tag) => [...table.querySelectorAll(tag)].filter((cell) => cell.closest('table') === table);
-    const dataTable = (table) => ownCells(table, 'th').length > 0
-        || ownCells(table, 'td').every((cell) => [...cell.querySelectorAll('*')].every((el) => PHRASING.has(el.tagName)));
+    const dataTable = (table) => {
+        const heads = ownCells(table, 'th');
+        const cells = ownCells(table, 'td');
+        if (heads.length + cells.length <= 1) return false;
+        return heads.length > 0 || cells.every((cell) => [...cell.querySelectorAll('*')].every((el) => PHRASING.has(el.tagName)));
+    };
 
     // A wide element is a layout unless it is code, or a data table, or a part of one (a cell, a row declaring a width).
     // Each table is read once per classify (known: table to data table or not).

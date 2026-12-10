@@ -136,8 +136,9 @@ const measure = (frame, width) => {
             .map((el) => el.getBoundingClientRect().right))),
         scrolls: root.scrollWidth > root.clientWidth + 1,
         boxes: all(doc, '.cms-mail-wide-frame').length,
-        // Elements the message marks data-no-box that are drawn inside a scroll box.
-        boxed: [...all(doc, '[data-no-box]')].filter((el) => el.closest('.cms-mail-wide') !== null).length,
+        // Elements the message marks data-no-box drawn in a scroll box of their own. One inside a layout that is boxed
+        // whole (as each table not inside another is, when the message fits) scrolls with its layout, not on its own.
+        boxed: [...all(doc, '[data-no-box]')].filter((el) => el.parentElement?.classList.contains('cms-mail-wide') === true).length,
         // An element marked data-centred: its room left and right, in the frame's own pixels.
         centred: (() => {
             const el = all(doc, '[data-centred]')[0];
