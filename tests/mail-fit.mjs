@@ -203,7 +203,7 @@ const check = (row, want, label) => {
     if (least !== null && !(Number(row.zoom) >= least)) faults.push(`${where}: zoom "${row.zoom}", less than ${least}: zoomed by what the layout holds, not by the layout`);
     if (want === 'fixed' && (row.drawn > row.width + 1 || row.drawn < row.width * 0.9)) faults.push(`${where}: fixed but drawn to ${row.drawn}`);
     if (want !== 'fixed' && row.zoom !== '') faults.push(`${where}: ${want} but zoomed "${row.zoom}"`);
-    if (row.boxed > 0) faults.push(`${where}: ${row.boxed} element(s) marked data-no-box drawn in a scroll box`);
+    if (row.boxed > 0) faults.push(`${where}: ${row.boxed} element(s) marked data-no-box drawn in a scroll box of its own`);
     if (want === 'fluid' && row.overflowing < 1) faults.push(`${where}: fluid with no box marked as overflowing`);
     if (want === 'fits' && row.centred !== null && Math.abs(row.centred[0] - row.centred[1]) > 2) faults.push(`${where}: the centred column has ${row.centred[0]} px left and ${row.centred[1]} px right`);
 };
