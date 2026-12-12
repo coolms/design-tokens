@@ -107,7 +107,7 @@
         "with-actions",
         "with-back-link"
       ],
-      "notes": "From tablet width up superseded by section-header (2026-11-23): a page draws its title and actions there, full-width on a one-column page. Leaves the contract once every kit implements section-header."
+      "notes": "From tablet width up superseded by section-header: a page draws its title and actions there, full-width on a one-column page. Leaves the contract once every kit implements section-header."
     },
     "section-header": {
       "purpose": "The head of a section from tablet width up, the first two rows of its section column: the section's declared title and the primary that acts on what the section column shows on the first, the section's context on the second. The layout every section uses, in every host (Mail, Chat, Drive, and the sections to come: Tracker, Documents, Media, Calendar). What goes in it is the server's, from the section's declared tree; the header only lays it out.",
