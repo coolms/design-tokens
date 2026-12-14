@@ -2,6 +2,12 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.42.0 (2026-12-15)
+
+The period field joins the components contract. The components contract goes from 0.29.0 to 0.30.0; the icon contract stays 0.10.0. No token's value changes.
+
+- **The period field** (`period-field`, after `split-button`): one field for when something happens, in place of a first day, a last day and their times. It reads "9-11 Nov 2026" or "9 Nov, 10:00-11:00" in the person's profile formats, never the device's locale, and opens one picker: the first and last day on one calendar, the times beside them, refusals per end in sentences. Its rules are the period core of @coolms/ui-client 0.1.0-alpha.15.
+
 ## 0.41.0 (2026-12-14)
 
 The split button joins the components contract. The components contract goes from 0.28.0 to 0.29.0; the icon contract stays 0.10.0. No token's value changes.
