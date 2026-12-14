@@ -40,7 +40,7 @@
         "focus-ring": {
             "$type": "color",
             "$value": "{cms.accent-text}",
-            "$description": "The focus indicator, a 2px ring (2026-10-06): the accent-text token, at least 6.54:1 against every light ground and 8.07:1 against every dark one, whatever the accent. On the navy chrome, --cms-focus-ring-on-chrome."
+            "$description": "The focus indicator, a 2px ring: the accent-text token, at least 6.54:1 against every light ground and 8.07:1 against every dark one, whatever the accent. On the navy chrome, --cms-focus-ring-on-chrome."
         },
         "accent-fg": {
             "$type": "color",
@@ -286,7 +286,7 @@
             "$value": "rgba(255, 255, 255, .03)",
             "$extensions": {
                 "org.coolms": {
-                    "invariant": "DEAD: 0 uses (2026-10-05); removed after step (b)"
+                    "invariant": "DEAD: 0 uses; removed after step (b)"
                 }
             }
         },
@@ -760,7 +760,7 @@
         "btn-border": {
             "$type": "color",
             "$value": "#868c96",
-            "$description": "A button's edge: an outline button's edge is what shows it is a button, so it meets 3:1 against every surface it sits on, the value of --cms-border-control (2026-10-06). A literal, not an alias: the app's module carries no aliases.",
+            "$description": "A button's edge: an outline button's edge is what shows it is a button, so it meets 3:1 against every surface it sits on, the value of --cms-border-control. A literal, not an alias: the app's module carries no aliases.",
             "$extensions": {
                 "org.coolms": {
                     "dark": "#6b7f96"

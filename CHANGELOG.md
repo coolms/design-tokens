@@ -2,6 +2,13 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.41.0 (2026-12-14)
+
+The split button joins the components contract. The components contract goes from 0.28.0 to 0.29.0; the icon contract stays 0.10.0. No token's value changes.
+
+- **The split button** (`split-button`, after `context-menu`): one primary action, always one press and never in the menu, and joined to it an arrow opening the further actions. With none, it is a plain button. A refused primary stays pressable and says its reason. In the menu, every item is reached by the arrows, Home, End and type-ahead; a disabled one shows its reason, and choosing it says the reason while the menu stays open. Choosing returns the focus to the primary; Escape and a press outside return it to the arrow. States: default, with-menu, open, primary-refused, item-refused, busy. The behaviour is the one the `@coolms/ui-client` split button core holds.
+- **Descriptions say what a token is for**: three token descriptions, one contract note and one stylesheet comment no longer carry dates.
+
 ## 0.40.2 (2026-12-10)
 
 A button inside a letter is drawn as part of the letter: a table of a single cell is never a data table. The components contract stays 0.28.0; the icon contract stays 0.10.0.
