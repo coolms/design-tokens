@@ -2,6 +2,12 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.45.0 (2026-12-15)
+
+The file viewer's zoom fits each content. The components contract goes from 0.32.0 to 0.33.0; the icon contract stays 0.10.0. No token's value changes.
+
+- **The fit per content** (`file-viewer`): a document page fills the area's width and is read from its top, as before; a picture is seen whole and never enlarged past its own size, and a double tap takes it to at least its own size. The viewer bar's zoom steps (in, out, actual size, fit) move the same zoom. The zoom core of @coolms/ui-client carries both fits.
+
 ## 0.44.0 (2026-12-15)
 
 The file viewer's zoom acts on its content alone. The components contract goes from 0.31.0 to 0.32.0; the icon contract stays 0.10.0. No token's value changes.
