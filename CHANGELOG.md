@@ -2,6 +2,12 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.43.0 (2026-12-15)
+
+The file viewer's top bar names the file alone. The components contract goes from 0.30.0 to 0.31.0; the icon contract stays 0.10.0. No token's value changes.
+
+- **The file name alone** (`file-viewer`): the top bar is Close, then the file's name, with no type badge before it, at every width. The attachment strip keeps each file's type badge.
+
 ## 0.42.0 (2026-12-15)
 
 The period field joins the components contract. The components contract goes from 0.29.0 to 0.30.0; the icon contract stays 0.10.0. No token's value changes.
