@@ -2,6 +2,12 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.44.0 (2026-12-15)
+
+The file viewer's zoom acts on its content alone. The components contract goes from 0.31.0 to 0.32.0; the icon contract stays 0.10.0. No token's value changes.
+
+- **Zoom in the file viewer** (`file-viewer`): pinch and pan on the content only, the bars staying put; a double tap between fit-to-width and twice fit at the tapped point; the page's own zoom never turned off elsewhere; clamped bounds; a swipe that waits while zoomed; no pinch on video. The logic is the zoom core of @coolms/ui-client.
+
 ## 0.43.0 (2026-12-15)
 
 The file viewer's top bar names the file alone. The components contract goes from 0.30.0 to 0.31.0; the icon contract stays 0.10.0. No token's value changes.
