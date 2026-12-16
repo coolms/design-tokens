@@ -2,6 +2,13 @@
 
 All notable changes to the design tokens are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.46.0 (2026-12-16)
+
+The day chooser, and where an empty period picker opens. The components contract goes from 0.33.0 to 0.34.0; the icon contract stays 0.10.0. No token's value changes.
+
+- **The day chooser** (`day-chooser`, new): one button that chooses one day from those the host offers (a series' occurrences in the month shown, for a date it skips): a one-month calendar with the offered days marked, the others not choosable, a press on an offered day choosing it and closing.
+- **An empty period picker** (`period-field`): opens on the month of the day the host gives, else today in the person's zone, never on a day zero.
+
 ## 0.45.0 (2026-12-15)
 
 The file viewer's zoom fits each content. The components contract goes from 0.32.0 to 0.33.0; the icon contract stays 0.10.0. No token's value changes.
