@@ -4,6 +4,8 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+## 0.47.0 (2026-12-17)
+
 - **A file icon's colour by its kind**: `--cms-filetype-word` (blue), `--cms-filetype-spreadsheet` (green),
   `--cms-filetype-presentation` (orange-red) and `--cms-filetype-pdf` (red), light and dark, each at least 4.5:1 on the
   page, a card and a selected row. An icon is read by its name (`file-word`); a kind without a colour of its own takes
