@@ -694,6 +694,42 @@
                 }
             }
         },
+        "filetype-word": {
+            "$type": "color",
+            "$value": "#185abd",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#6ea8fe"
+                }
+            }
+        },
+        "filetype-spreadsheet": {
+            "$type": "color",
+            "$value": "#107c41",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#4cc38a"
+                }
+            }
+        },
+        "filetype-presentation": {
+            "$type": "color",
+            "$value": "#c2410c",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#fb923c"
+                }
+            }
+        },
+        "filetype-pdf": {
+            "$type": "color",
+            "$value": "#b91c1c",
+            "$extensions": {
+                "org.coolms": {
+                    "dark": "#f87171"
+                }
+            }
+        },
         "meta": {
             "$type": "color",
             "$value": "#6d28d9",
