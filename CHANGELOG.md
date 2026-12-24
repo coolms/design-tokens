@@ -4,6 +4,12 @@ All notable changes to the design tokens are listed here. Versions follow [seman
 
 ## Unreleased
 
+## 0.48.0 (2026-12-24)
+
+- **Text is drawn with the characters it has**: `fonts/inter.css` turns off the contextual alternates of Inter, which drew an x
+  between digits as a multiplication sign (`14x2.5`) and `->` as an arrow, in a file name or a message too. It holds in fields
+  and buttons as well. A colon between digits (`10:30`) stands a little lower than before.
+
 ## 0.47.0 (2026-12-17)
 
 - **A file icon's colour by its kind**: `--cms-filetype-word` (blue), `--cms-filetype-spreadsheet` (green),
