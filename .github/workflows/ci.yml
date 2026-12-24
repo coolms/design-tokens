@@ -43,6 +43,8 @@ jobs:
         run: node tests/coarse-pointer.mjs
       - name: The app's module carries the state sizes
         run: node tests/state-export.mjs
+      - name: The font draws the characters a text has
+        run: node tests/font-as-written.mjs
       # The runner's Chrome draws each invented message in a frame 390, 720 and 1280 wide.
       - name: A wide message is zoomed whole, boxed or left alone, as the rule says
         run: node tests/mail-fit.mjs
